@@ -200,7 +200,7 @@
   </head>
   <body>
     <div style="font-family: 'Malgun Gothic'; position: absolute; opacity: 0;">.</div>
-    <div style="font-family: 'cheoeumcheoreom-210'; position: absolute; opacity: 0;">.</div>
+    <div style="font-family: 'cheoeumcheoreom-210'; position: absolute; opacity: 0;">0123456789ABCabc.가나다</div>
     <div class="page-header">
       <div class="logo-icon">📅</div>
       <h1>스케줄 메이커</h1>
@@ -276,7 +276,7 @@
         </div>
         <div class="card">
           <div class="card-title">요일별 스케줄</div>
-          <div class="form-hint">텍스트에 <b>//</b> 를 넣으면 줄바꿈이 됩니다<br>텍스트에 <b>[+n]</b> 또는 <b>[-n]</b> 을 넣으면 글자 크기가 n만큼 커지거나 작아집니다 (예: [+10]오늘은 합방!)</div>
+          <div class="form-hint">텍스트에 <b>//</b> 를 넣으면 줄바꿈이 됩니다<br>텍스트에 <b>[+n]</b> 또는 <b>[-n]</b> 을 넣으면 글자 크기가 n만큼 커지거나 작아집니다 (예: [+10]오늘 겜방합니당!)</div>
           <div id="daysContainer">
             <div class="day-row mon">
               <div class="day-col-left">
@@ -812,10 +812,11 @@
     const SILENCE_MS=800,TIMEOUT_MS=15000;
     const warm=document.createElement('div');warm.setAttribute('aria-hidden','true');warm.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0;font-size:20px;white-space:nowrap;overflow:hidden;width:1px;height:1px;';
     let allHangul='';for(let cp=0xAC00;cp<=0xD7A3;cp++)allHangul+=String.fromCodePoint(cp);for(let cp=0x3131;cp<=0x3163;cp++)allHangul+=String.fromCodePoint(cp);
+    allHangul+='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .,:;!?+-_/@#&*()[]%';
     fontsSeen.forEach(key=>{const[family,weight]=key.split('|');const sp=document.createElement('span');sp.style.cssText='font-family:"'+family+'",sans-serif;font-weight:'+weight+';';sp.textContent=allHangul;warm.appendChild(sp);});
     document.body.appendChild(warm);
     let silenceTimer=null,globalTimer=null;
-    function done(){clearTimeout(silenceTimer);clearTimeout(globalTimer);document.fonts.removeEventListener('loadingdone',onLoadingDone);document.body.removeChild(warm);resolve();}
+    function done(){clearTimeout(silenceTimer);clearTimeout(globalTimer);document.fonts.removeEventListener('loadingdone',onLoadingDone);resolve();}
     function resetSilenceTimer(){clearTimeout(silenceTimer);silenceTimer=setTimeout(done,SILENCE_MS);}
     function onLoadingDone(){resetSilenceTimer();}
     document.fonts.addEventListener('loadingdone',onLoadingDone);
@@ -841,7 +842,7 @@
     }
     window.onload=function(){setupDropZone();setupCanvasDrag();const saved=localStorage.getItem('scheduleDataFinal');if(saved)loadData();else['mon','tue','wed','thu','fri','sat','sun'].forEach(day=>toggleInputs(day));waitFonts().then(()=>{fontsReady=true;drawSchedule();});document.querySelectorAll('.time-text-input').forEach(el=>{el.addEventListener('input',()=>{const day=el.id.replace('_timetext','');const hid=document.getElementById(day+'_time');if(hid)hid.value=el.value;const tb=document.getElementById(day+'_timebtn');if(tb)tb.textContent=el.value||'시간';saveData();drawSchedule();});});
     document.querySelectorAll('input,select').forEach(el=>{if(el.id!=='weekPicker'&&el.type!=='file'&&el.id!=='zoomSlider'&&el.id!=='rotateSlider'){el.addEventListener('input',()=>{saveData();drawSchedule();});el.addEventListener('change',()=>{saveData();drawSchedule();});}});};
-    async function downloadImage(){try{await drawSchedule();const link=document.createElement('a');link.download='weekly_schedule_fhd.png';link.href=canvas.toDataURL('image/png');link.click();}catch{alert("이미지 저장 실패!\nVS Code에서 Live Server로 열어주세요!");}}
+    function downloadImage(){try{const link=document.createElement('a');link.download='weekly_schedule_fhd.png';link.href=canvas.toDataURL('image/png');document.body.appendChild(link);link.click();document.body.removeChild(link);}catch(e){alert("이미지 저장 실패!\n사파리에서는 이 파일을 더블클릭으로 바로 열지 말고, 웹서버(예: VS Code Live Server)로 열어주세요.\n(사파리는 file:// 로 연 로컬 이미지를 캔버스에 그리면 보안상 저장을 막습니다)");}}
     (function(){let _ti=null,_selH=19,_selM=0;const H=Array.from({length:24},(_,i)=>i),M=Array.from({length:60},(_,i)=>i);function buildList(el,items,sel,fmt,onSel){el.innerHTML='';items.forEach(v=>{const d=document.createElement('div');d.className='drum-item'+(v===sel?' selected':'');d.textContent=fmt(v);d.dataset.val=v;d.onclick=()=>{onSel(v);scrollTo(el,v,items,true);};el.appendChild(d);});}function scrollTo(el,val,items,anim){const idx=items.indexOf(val);if(idx<0)return;if(!anim)el.style.transition='none';el.style.transform='translateY(-'+(idx*40)+'px)';if(!anim)setTimeout(()=>el.style.transition='transform 0.15s ease',10);el.querySelectorAll('.drum-item').forEach(d=>d.classList.toggle('selected',+d.dataset.val===val));}function setupScroll(se,le,items,gv,sv){let sY=0,sTY=0,drag=false;function getTY(){return Math.abs(parseInt(le.style.transform.replace('translateY(',''))||0);}function clamp(v){return Math.max(0,Math.min((items.length-1)*40,v));}function snap(){const idx=Math.max(0,Math.min(items.length-1,Math.round(getTY()/40)));sv(items[idx]);le.style.transition='transform 0.15s ease';le.style.transform='translateY(-'+(idx*40)+'px)';le.querySelectorAll('.drum-item').forEach(d=>d.classList.toggle('selected',+d.dataset.val===items[idx]));}se.addEventListener('mousedown',e=>{drag=true;sY=e.clientY;sTY=getTY();le.style.transition='none';e.preventDefault();});window.addEventListener('mousemove',e=>{if(!drag)return;le.style.transform='translateY(-'+clamp(sTY+(sY-e.clientY))+'px)';});window.addEventListener('mouseup',()=>{if(!drag)return;drag=false;snap();});se.addEventListener('touchstart',e=>{drag=true;sY=e.touches[0].clientY;sTY=getTY();le.style.transition='none';e.preventDefault();},{passive:false});window.addEventListener('touchmove',e=>{if(!drag)return;le.style.transform='translateY(-'+clamp(sTY+(sY-e.touches[0].clientY))+'px)';},{passive:true});window.addEventListener('touchend',()=>{if(!drag)return;drag=false;snap();});se.addEventListener('wheel',e=>{e.preventDefault();const idx=items.indexOf(gv());const ni=Math.max(0,Math.min(items.length-1,idx+(e.deltaY>0?1:-1)));sv(items[ni]);scrollTo(le,items[ni],items,true);},{passive:false});}window.openDrumPicker=function(inp,btn){_ti=inp;const p=inp.value.match(/(\d+):(\d+)/);_selH=p?+p[1]:19;_selM=p?+p[2]:0;buildList(document.getElementById('drumHourList'),H,_selH,h=>String(h).padStart(2,'0'),v=>_selH=v);buildList(document.getElementById('drumMinList'),M,_selM,m=>String(m).padStart(2,'0'),v=>_selM=v);setupScroll(document.getElementById('drumHourScroll'),document.getElementById('drumHourList'),H,()=>_selH,v=>_selH=v);setupScroll(document.getElementById('drumMinScroll'),document.getElementById('drumMinList'),M,()=>_selM,v=>_selM=v);setTimeout(()=>{scrollTo(document.getElementById('drumHourList'),_selH,H,false);scrollTo(document.getElementById('drumMinList'),_selM,M,false);},0);const pop=document.getElementById('drumPopup');const r=btn.getBoundingClientRect();const popH=220;const topBelow=r.bottom+6;const topAbove=r.top-popH-6;pop.style.top=(topBelow+popH>window.innerHeight&&topAbove>0?topAbove:topBelow)+'px';pop.style.left=Math.min(r.left,window.innerWidth-210)+'px';pop.classList.add('open');document.getElementById('drumOverlay').classList.add('open');};window.closeDrumPicker=function(){document.getElementById('drumPopup').classList.remove('open');document.getElementById('drumOverlay').classList.remove('open');};window.confirmDrumPicker=function(){if(_ti){const timeStr=String(_selH).padStart(2,'0')+':'+String(_selM).padStart(2,'0');_ti.value=timeStr;const btn=document.getElementById(_ti.id+'btn');if(btn)btn.textContent=timeStr;_ti.dispatchEvent(new Event('input',{bubbles:true}));_ti.dispatchEvent(new Event('change',{bubbles:true}));}closeDrumPicker();};})();
   </script>
 </body>
